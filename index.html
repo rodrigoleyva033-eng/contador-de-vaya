@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Contador de “¡Vaya!” de Hanna — versión arcoíris</title>
+  <meta name="description" content="Contador colorido para registrar cuántas veces Hanna dice ‘¡Vaya!’ con récord histórico y galería de Bridget (Trolls)." />
+  <style>
+    :root{
+      --bg1:#ff6b6b; --bg2:#f7b42c; --bg3:#42e695; --bg4:#3bb2b8; --bg5:#7b5cff; --bg6:#ff66c4;
+      --text:#ffffff; --muted:rgba(255,255,255,.8);
+      --glass:rgba(255,255,255,.18);
+      --border:rgba(255,255,255,.25);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,sans-serif; color:var(--text);
+      background: linear-gradient(45deg, var(--bg1), var(--bg2), var(--bg3), var(--bg4), var(--bg5), var(--bg6));
+      background-size: 600% 600%; animation: bgShift 22s ease infinite; display:flex; align-items:center; justify-content:center; padding:24px;
+    }
+    @keyframes bgShift{ 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+    .app{ width:min(1080px, 100%);}
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,.25), rgba(255,255,255,.12));
+      border:1px solid var(--border); border-radius:28px; padding:28px; box-shadow: 0 10px 40px rgba(0,0,0,.35);
+      backdrop-filter:saturate(140%) blur(8px);
+    }
+    header{display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap}
+    h1{font-size:clamp(22px,3.2vw,34px); margin:0; letter-spacing:.3px}
+    .hint{color:var(--muted); font-size:14px}
+    .grid{display:grid; grid-template-columns: 1fr; gap:18px;}
+    @media(min-width: 900px){ .grid{ grid-template-columns: 1.1fr .9fr; } }
+    .display{
+      background: rgba(0,0,0,.25); border:1px solid var(--border); border-radius:22px; padding:24px;
+      display:flex; flex-direction:column; gap:12px; align-items:center; justify-content:center; min-height:270px;
+    }
+    .count{ font-variant-numeric: tabular-nums; font-size: clamp(60px, 11vw, 140px); line-height:1; font-weight:900; letter-spacing:1px; text-shadow:0 4px 16px rgba(0,0,0,.3)}
+    .label{ color:var(--muted); text-transform:uppercase; font-weight:700; letter-spacing:.12em; font-size:12px}
+    .record{
+      background: rgba(0,0,0,.25); border:1px dashed var(--border); border-radius:18px; padding:16px; display:flex; align-items:center; justify-content:space-between; gap:12px;
+    }
+    .record strong{font-size:26px}
+    .btns{ display:flex; flex-wrap:wrap; gap:10px; }
+    button{
+      appearance:none; border:1px solid transparent; color:#001014; font-weight:800; cursor:pointer;
+      padding:12px 16px; border-radius:14px; letter-spacing:.2px; transition:.15s transform, .15s opacity, .15s filter;
+      background: linear-gradient(90deg, #fff, #e6f7ff);
+    }
+    button:hover{ filter:brightness(1.05) }
+    button:active{ transform: translateY(1px) }
+    .primary{ background: conic-gradient(from 0turn, #ff9a9e, #fad0c4, #fbc2eb, #a18cd1, #84fab0, #8fd3f4, #ff9a9e); color:#1a1030; border:none }
+    .ghost{ background: rgba(255,255,255,.2); color:#ffffff; border:1px solid var(--border) }
+    .danger{ background: linear-gradient(90deg, #ffe1e1, #ffd1d1); color:#3b0b0b }
+    .ok{ background: linear-gradient(90deg, #d9ffe6, #b8ffc7); color:#0b3b2b }
+    .warn{ background: linear-gradient(90deg, #fff0d1, #ffe1a1); color:#3b2a0b }
+    footer{ margin-top:14px; color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.3); font-size:12px; text-align:center }
+    .kbd{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, Liberation Mono, monospace; background:rgba(0,0,0,.3); border:1px solid var(--border); border-radius:6px; padding:2px 6px}
+    .chip{font-size:12px; padding:6px 10px; background:rgba(0,0,0,.3); border:1px solid var(--border); border-radius:999px}
+    .right-col{ display:flex; flex-direction:column; gap:18px }
+    .confetti{ position:fixed; inset:0; pointer-events:none; overflow:hidden }
+    .confetti span{ position:absolute; font-size:22px; animation: fall 1200ms ease forwards; }
+    @keyframes fall{ to{ transform: translateY(90vh) rotate(240deg); opacity:0 } }
+
+    /* Galería */
+    .gallery{ background: rgba(0,0,0,.25); border:1px solid var(--border); border-radius:18px; padding:16px; }
+    .gallery h2{ margin:0 0 8px 0; font-size:18px }
+    .thumbs{ display:grid; grid-template-columns: repeat(auto-fill, minmax(120px,1fr)); gap:10px }
+    .thumb{ position:relative; border-radius:14px; overflow:hidden; border:1px solid var(--border); background:#000 }
+    .thumb img{ width:100%; height:120px; object-fit:cover; display:block }
+    .thumb button{ position:absolute; top:6px; right:6px; font-size:11px; padding:6px 8px; border-radius:10px; background:rgba(255,255,255,.85) }
+    .uploader{ display:flex; gap:10px; flex-wrap:wrap; margin-top:10px }
+    .uploader input[type="file"]{ display:none }
+    .pill{ background:rgba(255,255,255,.2); border:1px solid var(--border); padding:10px 12px; border-radius:999px; cursor:pointer; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="card">
+      <header>
+        <h1>Contador de “¡Vaya!” de Hanna <span style="font-size:.8em">🎀🌈</span></h1>
+        <div class="hint">Pulsa <span class="kbd">Espacio</span> para sumar · <span id="lastSaved" class="chip"></span></div>
+      </header>
+
+      <div class="grid" role="region" aria-label="panel principal">
+        <section class="display" aria-live="polite">
+          <div class="label">Conteo actual</div>
+          <div id="count" class="count" aria-label="conteo actual">0</div>
+          <div class="btns" role="group" aria-label="controles de conteo">
+            <button id="plus1" class="primary" aria-label="Sumar 1">+1 ¡Vaya!</button>
+            <button id="undo" class="ghost" aria-label="Deshacer último">↶ Deshacer</button>
+            <button id="resetCurrent" class="warn" aria-label="Reiniciar conteo">Reiniciar</button>
+          </div>
+        </section>
+
+        <aside class="right-col">
+          <div class="record" aria-live="polite">
+            <div>
+              <div class="label">Récord histórico</div>
+              <strong id="record">0</strong>
+              <div id="recordMeta" class="hint">—</div>
+            </div>
+            <div class="btns">
+              <button id="share" class="ok">Compartir</button>
+              <button id="resetRecord" class="danger">Borrar récord</button>
+            </div>
+          </div>
+
+          <div class="gallery">
+            <h2>Galería de Bridget (Trolls)</h2>
+            <div id="thumbs" class="thumbs"></div>
+            <div class="uploader">
+              <label for="fileInput" class="pill">📸 Subir imágenes</label>
+              <input id="fileInput" type="file" accept="image/*" multiple />
+              <button id="addByUrl" class="pill">🔗 Pegar URL</button>
+              <button id="shuffle" class="pill">🎲 Aleatorio al sumar</button>
+              <button id="clearImages" class="pill">🗑️ Limpiar galería</button>
+            </div>
+            <div class="hint" style="margin-top:6px">Tip: agrega tus fotos favoritas de <em>Bridget</em> y aparecerán cada vez que suba el conteo (si activas “Aleatorio al sumar”).</div>
+          </div>
+        </aside>
+      </div>
+
+      <footer>
+        Guardado localmente en tu navegador (<span class="kbd">localStorage</span>). No requiere internet.
+      </footer>
+    </div>
+  </div>
+
+  <div id="confetti" class="confetti" aria-hidden="true"></div>
+
+  <script>
+    (function(){
+      const $ = (sel)=>document.querySelector(sel);
+      const countEl = $('#count');
+      const recordEl = $('#record');
+      const recordMetaEl = $('#recordMeta');
+      const lastSaved = $('#lastSaved');
+      const confetti = $('#confetti');
+      const thumbs = $('#thumbs');
+
+      const LS_KEYS = {
+        current:'vaya.current',
+        record:'vaya.record',
+        recordAt:'vaya.recordAt',
+        name:'vaya.name',
+        word:'vaya.word',
+        hotkey:'vaya.hotkey',
+        images:'vaya.images',
+        shuffle:'vaya.shuffle'
+      };
+
+      const fmtDate = (d)=> new Date(d).toLocaleString(undefined,{dateStyle:'medium', timeStyle:'short'});
+      const nowTime = ()=> new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+
+      function getNumber(key, fallback=0){
+        const v = Number(localStorage.getItem(key));
+        return Number.isFinite(v) ? v : fallback;
+      }
+
+      function getJSON(key, fallback){
+        try{ const v = JSON.parse(localStorage.getItem(key)); return v ?? fallback; }catch{ return fallback; }
+      }
+
+      let state = {
+        current: getNumber(LS_KEYS.current, 0),
+        record: getNumber(LS_KEYS.record, 0),
+        recordAt: localStorage.getItem(LS_KEYS.recordAt) || null,
+        name: localStorage.getItem(LS_KEYS.name) || 'Hanna',
+        word: localStorage.getItem(LS_KEYS.word) || '¡Vaya!',
+        hotkey: localStorage.getItem(LS_KEYS.hotkey) || ' ',
+        images: getJSON(LS_KEYS.images, []),
+        shuffle: getJSON(LS_KEYS.shuffle, false)
+      };
+
+      document.title = `Contador de “${state.word}” de ${state.name}`;
+      $('h1').firstChild && ($('h1').firstChild.textContent = `Contador de “${state.word}” de ${state.name} `);
+
+      const undoStack = [];
+
+      function render(){
+        countEl.textContent = state.current;
+        recordEl.textContent = state.record;
+        recordMetaEl.textContent = state.recordAt ? `desde ${fmtDate(state.recordAt)}` : '—';
+        lastSaved.textContent = `auto-guardado ${nowTime()}`;
+        renderThumbs();
+      }
+
+      function save(){
+        localStorage.setItem(LS_KEYS.current, String(state.current));
+        localStorage.setItem(LS_KEYS.record, String(state.record));
+        if(state.recordAt){ localStorage.setItem(LS_KEYS.recordAt, state.recordAt); }
+        localStorage.setItem(LS_KEYS.name, state.name);
+        localStorage.setItem(LS_KEYS.word, state.word);
+        localStorage.setItem(LS_KEYS.hotkey, state.hotkey);
+        localStorage.setItem(LS_KEYS.images, JSON.stringify(state.images));
+        localStorage.setItem(LS_KEYS.shuffle, JSON.stringify(state.shuffle));
+        render();
+      }
+
+      function celebrate(){
+        for(let i=0;i<36;i++){
+          const s=document.createElement('span');
+          s.textContent = '✨';
+          s.style.left = Math.random()*100 + 'vw';
+          s.style.transform = `translateY(-10vh) rotate(${Math.random()*90}deg)`;
+          s.style.color = `hsl(${Math.floor(Math.random()*360)} 90% 70%)`;
+          confetti.appendChild(s);
+          setTimeout(()=>s.remove(), 1400);
+        }
+      }
+
+      function showRandomImageOverlay(){
+        if(!state.images.length) return;
+        const src = state.images[Math.floor(Math.random()*state.images.length)].src;
+        const overlay = document.createElement('div');
+        overlay.style.position='fixed'; overlay.style.inset='0'; overlay.style.pointerEvents='none';
+        overlay.style.display='grid'; overlay.style.placeItems='center';
+        overlay.style.animation='fade 1200ms ease both';
+        const img = document.createElement('img');
+        img.src = src; img.alt = 'Bridget'; img.style.maxWidth='70vw'; img.style.maxHeight='70vh'; img.style.borderRadius='22px'; img.style.boxShadow='0 20px 50px rgba(0,0,0,.45)';
+        overlay.appendChild(img); document.body.appendChild(overlay);
+        setTimeout(()=>overlay.remove(), 1200);
+      }
+
+      const style = document.createElement('style'); style.textContent = `@keyframes fade{from{opacity:0; transform:scale(.96)} to{opacity:1; transform:scale(1)}}`; document.head.appendChild(style);
+
+      function increment(){
+        undoStack.push(state.current);
+        state.current += 1;
+        if(state.current > state.record){
+          state.record = state.current;
+          state.recordAt = new Date().toISOString();
+          celebrate();
+        }
+        if(state.shuffle){ showRandomImageOverlay(); }
+        save();
+      }
+
+      function undo(){
+        if(!undoStack.length) return;
+        state.current = undoStack.pop();
+        save();
+      }
+
+      $('#plus1').addEventListener('click', increment);
+      $('#undo').addEventListener('click', undo);
+      $('#resetCurrent').addEventListener('click', ()=>{
+        if(confirm('¿Reiniciar el conteo actual?')){
+          undoStack.push(state.current);
+          state.current = 0;
+          save();
+        }
+      });
+
+      $('#resetRecord').addEventListener('click', ()=>{
+        if(confirm('⚠️ Esto borrará el récord. ¿Continuar?')){
+          state.record = 0; state.recordAt = null; save();
+        }
+      });
+
+      $('#share').addEventListener('click', async ()=>{
+        const text = `${state.name} dijo “${state.word}” ${state.current} veces (récord: ${state.record}).`;
+        try{
+          if(navigator.share){ await navigator.share({text}); }
+          else{ await navigator.clipboard.writeText(text); alert('Copiado al portapapeles'); }
+        }catch(e){ }
+      });
+
+      // Galería
+      const fileInput = $('#fileInput');
+      $('#addByUrl').addEventListener('click', async ()=>{
+        const url = prompt('Pega la URL directa de una imagen de Bridget (Trolls).');
+        if(url){ addImageURL(url); }
+      });
+      $('#clearImages').addEventListener('click', ()=>{
+        if(confirm('¿Quitar todas las imágenes de la galería?')){ state.images = []; save(); }
+      });
+      $('#shuffle').addEventListener('click', (e)=>{ state.shuffle = !state.shuffle; e.target.classList.toggle('ok', state.shuffle); save(); });
+
+      fileInput.addEventListener('change', async (e)=>{
+        const files = Array.from(e.target.files||[]);
+        for(const f of files){ await addFile(f); }
+        fileInput.value = '';
+      });
+
+      document.querySelector('label[for="fileInput"]').addEventListener('click', ()=> fileInput.click());
+
+      function renderThumbs(){
+        thumbs.innerHTML = '';
+        state.images.forEach((it, idx)=>{
+          const wrap = document.createElement('div'); wrap.className='thumb';
+          const img = document.createElement('img'); img.src = it.src; img.alt = it.alt||'Bridget';
+          const rm = document.createElement('button'); rm.textContent='Quitar';
+          rm.addEventListener('click', ()=>{ state.images.splice(idx,1); save(); });
+          wrap.appendChild(img); wrap.appendChild(rm); thumbs.appendChild(wrap);
+        });
+      }
+
+      async function addFile(file){
+        // Reducir a máx 900px para no saturar localStorage
+        const dataURL = await resizeToDataURL(file, 900);
+        state.images.push({src:dataURL, alt:file.name}); save();
+      }
+
+      function addImageURL(url){
+        // Guardamos solo la URL (no ocupa espacio). Debe ser directa a imagen.
+        state.images.push({src:url, alt:'Bridget URL'}); save();
+      }
+
+      function resizeToDataURL(file, maxDim){
+        return new Promise((resolve)=>{
+          const img = new Image();
+          img.onload = ()=>{
+            const scale = Math.min(1, maxDim/Math.max(img.width, img.height));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width*scale); canvas.height = Math.round(img.height*scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img,0,0,canvas.width,canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', .85));
+          };
+          const reader = new FileReader();
+          reader.onload = e=>{ img.src = e.target.result; };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      // Hotkey y personalización heredadas
+      window.addEventListener('keydown', (e)=>{
+        if(e.key === ' '){ e.preventDefault(); }
+        if(e.key === state.hotkey){ increment(); }
+      });
+
+      // Inicial
+      render();
+
+      // Bonus: un set de colores extra-feliz al cargar
+      celebrate();
+    })();
+  </script>
+</body>
+</html>
